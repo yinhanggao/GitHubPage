@@ -1,117 +1,401 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tool</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tools</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛠️</text></svg>">
-    
     <style>
-        body { font-family: -apple-system, sans-serif; margin: 0; padding: 40px 20px; background: #f0f2f5; display: flex; justify-content: center; }
-        .container { width: 100%; max-width: 600px; text-align: center; }
-        
-        h1 { color: #1c1e21; margin-bottom: 30px; font-size: 24px; }
-        
-        .nav-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
-        
-        /* 導航按鈕樣式 */
-        .nav-card {
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 12px;
-            text-decoration: none;
-            color: #4b4f56;
-            font-weight: bold;
-            font-size: 18px;
-            border: 1px solid #ddd;
-            transition: all 0.2s ease;
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
             display: flex;
+            height: 100vh;
+            min-width: 0;
+            flex-direction: column;
+            margin: 0;
+            overflow: hidden;
+            background: #f7f7f8;
+            color: #111827;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+        }
+
+        .tool-bar {
+            display: flex;
+            height: 48px;
+            flex: 0 0 48px;
             align-items: center;
-            justify-content: space-between; /* 讓文字和圖標分開 */
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        
-        .nav-card:hover {
-            background: #ffc4ed;
-            color: #ffffff;
-            border-color: #ffb5e9;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,123,255,0.2);
+            padding: 0 12px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #fff;
         }
 
-        .icon { font-size: 22px; }
-        .name-tag { display: flex; align-items: center; }
-        .file-name { font-size: 12px; opacity: 0.6; margin-left: 10px; font-weight: normal; }
-        
-        footer { margin-top: 40px; color: #888; font-size: 12px; }
+        .tool-nav {
+            display: flex;
+            min-width: 0;
+            flex: 1;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
 
-        /* 讀取動畫 */
-        .loading { color: #888; font-style: italic; }
+        .tool-tab {
+            display: inline-flex;
+            min-height: 34px;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 8px;
+            padding: 0 10px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: #4b5563;
+            cursor: pointer;
+            font: inherit;
+            white-space: nowrap;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .tool-tab:hover:not(:disabled) {
+            background: #f3f4f6;
+        }
+
+        .tool-tab.active {
+            border-color: #111827;
+            background: #111827;
+            color: #fff;
+        }
+
+        .tool-tab:disabled {
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        .tool-tab-icon,
+        .tool-tab-close {
+            flex: 0 0 auto;
+        }
+
+        .tool-tab-close {
+            display: none;
+            color: #9ca3af;
+            font-size: 15px;
+            line-height: 1;
+        }
+
+        .tool-tab.active .tool-tab-close {
+            display: inline;
+        }
+
+        .workspace {
+            display: grid;
+            width: 100%;
+            max-width: 1920px;
+            min-height: 0;
+            flex: 1;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin: 0 auto;
+            padding: 8px 10px 10px;
+        }
+
+        .workspace[data-count="0"] {
+            display: none;
+        }
+
+        .workspace[data-count="1"] {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .workspace[data-count="3"] {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .panel {
+            display: flex;
+            min-width: 0;
+            min-height: 0;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .panel-header {
+            display: flex;
+            min-height: 42px;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #fff;
+        }
+
+        .panel-title {
+            min-width: 0;
+            overflow: hidden;
+            color: #374151;
+            font-size: 12px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .panel iframe {
+            display: block;
+            width: 100%;
+            min-height: 0;
+            flex: 1;
+            border: 0;
+            background: #f7f7f8;
+        }
+
+        .load-error {
+            position: fixed;
+            right: 12px;
+            bottom: 12px;
+            left: 12px;
+            z-index: 1;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fff;
+            color: #4b5563;
+        }
+
+        @media (max-width: 1199px) {
+            body {
+                height: auto;
+                min-height: 100vh;
+                overflow: auto;
+            }
+
+            .workspace {
+                min-height: calc(100vh - 56px);
+                flex: 0 0 auto;
+                grid-auto-rows: minmax(620px, calc(100vh - 56px));
+            }
+
+            .workspace[data-count="3"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .tool-bar {
+                height: 44px;
+                flex-basis: 44px;
+                padding: 0 8px;
+            }
+
+            .workspace,
+            .workspace[data-count="3"] {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 8px;
+                padding: 8px;
+            }
+
+            .workspace {
+                grid-auto-rows: minmax(560px, calc(100vh - 52px));
+            }
+        }
     </style>
 </head>
 <body>
+    <header class="tool-bar">
+        <nav class="tool-nav" id="toolNav" aria-label="工具選擇"></nav>
+    </header>
+    <main class="workspace" id="workspace" data-count="0"></main>
+    <p class="load-error" id="loadError" role="alert" hidden></p>
 
-<div class="container">
+    <script>
+        const spreadsheetId = "1derDn2oXg3-NbMNoVtLwvye466dophZVOgrDID-rlbg";
+        const indexSheetName = "Index";
+        const searchTool = { displayName: "Search", fileName: "Search", icon: "🔍" };
+        const tagTool = { displayName: "TagNamingTool", fileName: "tag_naming_tool ", icon: "⭐" };
+        const workspace = document.getElementById("workspace");
+        const toolNav = document.getElementById("toolNav");
+        const loadError = document.getElementById("loadError");
+        let availableTools = [searchTool, tagTool];
+        let toolPanes = [];
+        let nextPaneId = 1;
 
-    <div class="nav-grid" id="navGrid">
-        <div class="loading">正在連線至試算表載入選單...</div>
-    </div>
+        function normalizedFileName(fileName) {
+            return fileName.replace(/\.html$/i, "").trim().toLowerCase();
+        }
 
-    <footer>
-        <div class="footer">© 2026 02 02</div>
-    </footer>
-</div>
+        function filePath(fileName) {
+            return /\.html$/i.test(fileName) ? fileName : `${fileName}.html`;
+        }
 
-<script>
-    // 1. 設定你的試算表 ID
-    const spreadsheetId = "1derDn2oXg3-NbMNoVtLwvye466dophZVOgrDID-rlbg";
-    // 2. 設定專門存放「選單清單」的工作表名稱（例如叫 Index）
-    const indexSheetName = "Index"; 
+        function createToolPane(tool) {
+            const pane = document.createElement("section");
+            pane.className = "panel";
+            pane.dataset.paneId = `tool-${nextPaneId++}`;
+            pane.dataset.fileName = tool.fileName;
+            pane.setAttribute("aria-label", tool.displayName);
 
-    async function loadNav() {
-        const navGrid = document.getElementById('navGrid');
-        const sheetURL = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(indexSheetName)}`;
+            const header = document.createElement("header");
+            header.className = "panel-header";
 
-        try {
-            const res = await fetch(sheetURL);
-            const text = await res.text();
-            
-            // 解析 CSV，每一行代表一個網頁按鈕
-            // 建議試算表格式：第一欄放顯示名稱(如: 搜尋工具)，第二欄放檔名(如: Search)
-            const lines = text.split('\n')
-                              .map(l => l.trim().replace(/"/g, ''))
-                              .filter(Boolean);
+            const title = document.createElement("span");
+            title.className = "panel-title";
+            title.textContent = `${tool.icon ? `${tool.icon} ` : ""}${tool.displayName}`;
 
-            navGrid.innerHTML = ''; // 清除 loading
+            const frame = document.createElement("iframe");
+            frame.src = filePath(tool.fileName);
+            frame.title = tool.displayName;
+            frame.allow = "clipboard-read; clipboard-write";
 
-            lines.forEach(line => {
-                const parts = line.split(',');
-                const displayName = parts[0]; // 顯示在按鈕上的文字
-                const fileName = parts[1] || parts[0]; // 對應的 HTML 檔名，沒填就用第一個
-                const icon = parts[2] || ""; // 第三欄放圖標，沒填就用連結圖示
+            header.append(title);
+            pane.append(header, frame);
+            return pane;
+        }
 
-                const a = document.createElement('a');
-                a.href = `${fileName}.html`;
-                a.className = 'nav-card';
-                a.innerHTML = `
-                    <div class="name-tag">
-                        <span class="icon">${icon}</span>
-                        <span>${displayName}</span>
-                    </div>
-                    <span>➜</span>
-                `;
-                navGrid.appendChild(a);
+        function maxToolPanes() {
+            return window.matchMedia("(min-width: 1200px)").matches ? 3 : 2;
+        }
+
+        function closeToolPane(pane) {
+            toolPanes = toolPanes.filter(item => item !== pane);
+            pane.remove();
+            renderWorkspace();
+        }
+
+        function toggleTool(tool) {
+            const fileName = normalizedFileName(tool.fileName);
+            const openPane = toolPanes.find(pane => normalizedFileName(pane.dataset.fileName) === fileName);
+
+            if (openPane) {
+                closeToolPane(openPane);
+                return;
+            }
+
+            if (toolPanes.length >= maxToolPanes()) return;
+            toolPanes.push(createToolPane(tool));
+            renderWorkspace();
+        }
+
+        function renderToolNav() {
+            const openFiles = toolPanes.map(pane => normalizedFileName(pane.dataset.fileName));
+            const atCapacity = toolPanes.length >= maxToolPanes();
+            toolNav.replaceChildren();
+
+            availableTools.forEach(tool => {
+                const active = openFiles.includes(normalizedFileName(tool.fileName));
+                const button = document.createElement("button");
+                button.className = `tool-tab${active ? " active" : ""}`;
+                button.type = "button";
+                button.disabled = !active && atCapacity;
+                button.setAttribute("aria-pressed", String(active));
+                button.setAttribute("aria-label", `${active ? "關閉" : "開啟"} ${tool.displayName}`);
+                button.title = button.disabled
+                    ? `最多並排 ${maxToolPanes()} 個工具，請先關閉目前面板`
+                    : `${active ? "關閉" : "開啟"} ${tool.displayName}`;
+
+                if (tool.icon) {
+                    const icon = document.createElement("span");
+                    icon.className = "tool-tab-icon";
+                    icon.textContent = tool.icon;
+                    icon.setAttribute("aria-hidden", "true");
+                    button.append(icon);
+                }
+
+                const name = document.createElement("span");
+                name.textContent = tool.displayName;
+                button.append(name);
+
+                if (active) {
+                    const closeMark = document.createElement("span");
+                    closeMark.className = "tool-tab-close";
+                    closeMark.textContent = "×";
+                    closeMark.setAttribute("aria-hidden", "true");
+                    button.append(closeMark);
+                }
+
+                button.addEventListener("click", () => toggleTool(tool));
+                toolNav.append(button);
+            });
+        }
+
+        function renderWorkspace() {
+            const count = toolPanes.length;
+            workspace.dataset.count = String(count);
+            let sideIndex = 0;
+            const searchIsOpen = count === 3 && toolPanes.some(pane => normalizedFileName(pane.dataset.fileName) === "search");
+
+            toolPanes.forEach((pane, index) => {
+                if (searchIsOpen) {
+                    pane.style.order = normalizedFileName(pane.dataset.fileName) === "search"
+                        ? "1"
+                        : (sideIndex++ === 0 ? "0" : "2");
+                } else {
+                    pane.style.order = String(index);
+                }
+                workspace.appendChild(pane);
             });
 
-        } catch (e) {
-            console.error(e);
-            navGrid.innerHTML = '<div style="color:red;">載入清單失敗，請檢查工作表 [Index] 是否存在且已開啟共用。</div>';
+            renderToolNav();
         }
-    }
 
-    loadNav();
-</script>
+        async function loadTools() {
+            const sheetURL = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(indexSheetName)}`;
 
+            try {
+                const response = await fetch(sheetURL);
+                if (!response.ok) {
+                    throw new Error(`工具清單載入失敗（HTTP ${response.status}）。`);
+                }
+
+                const text = await response.text();
+                const lines = text.split(/\r?\n/).map(line => line.trim().replace(/"/g, "")).filter(Boolean);
+                const sheetTools = lines.map(line => {
+                    const parts = line.split(",");
+                    return {
+                        displayName: parts[0],
+                        fileName: parts[1] || parts[0],
+                        icon: parts[2] || ""
+                    };
+                }).filter(tool => tool.displayName && tool.fileName)
+                    .filter(tool => normalizedFileName(tool.fileName) !== "index");
+
+                const sheetSearchTool = sheetTools.find(tool => normalizedFileName(tool.fileName) === "search");
+                const sheetTagTool = sheetTools.find(tool => normalizedFileName(tool.fileName) === "tag_naming_tool");
+                const candidates = [
+                    sheetSearchTool ? { ...searchTool, ...sheetSearchTool, icon: sheetSearchTool.icon || searchTool.icon } : searchTool,
+                    sheetTagTool ? { ...tagTool, ...sheetTagTool, icon: sheetTagTool.icon || tagTool.icon } : tagTool,
+                    ...sheetTools.filter(tool => !["search", "tag_naming_tool"].includes(normalizedFileName(tool.fileName)))
+                ];
+                const seen = new Set();
+                availableTools = candidates.filter(tool => {
+                    const key = normalizedFileName(tool.fileName);
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+
+                loadError.hidden = true;
+                renderToolNav();
+            } catch (error) {
+                console.error("無法載入工具清單：", error);
+                loadError.textContent = "工具清單載入失敗，目前仍可使用 Search 和 TagNamingTool；請確認 Index 工作表已開放存取。";
+                loadError.hidden = false;
+            }
+        }
+
+        window.addEventListener("resize", renderToolNav);
+        toolPanes.push(createToolPane(searchTool), createToolPane(tagTool));
+        renderWorkspace();
+        loadTools();
+    </script>
 </body>
 </html>
