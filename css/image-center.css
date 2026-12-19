@@ -1,0 +1,121 @@
+body.page-image-center {
+    min-height: 100vh;
+    padding: 22px 0 32px;
+    background: var(--window);
+    display: flex;
+    justify-content: center;
+}
+
+.page-image-center main {
+    display: flex;
+    width: min(95%, 920px);
+    flex-direction: column;
+}
+
+.page-image-center h1 {
+    margin: 0 0 5px;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.page-image-center .sub {
+    margin: 0 0 14px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.page-image-center .panel {
+    padding: 14px;
+}
+
+.page-image-center .drop {
+    display: block;
+    padding: 18px 12px;
+    border: 1px dashed #b8b8bd;
+    border-radius: var(--radius-card);
+    background: var(--control);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.16s, background-color 0.16s;
+}
+
+.page-image-center .drop:hover,
+.page-image-center .drop.drag {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+}
+
+.page-image-center .drop strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.page-image-center .drop span {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.page-image-center input[type="file"] {
+    display: none;
+}
+
+.page-image-center .preview-wrap {
+    display: grid;
+    place-items: center;
+    margin: 18px 0 10px;
+}
+
+.page-image-center canvas {
+    display: block;
+    width: min(100%, 500px);
+    height: auto;
+    border: 1px solid var(--separator);
+    border-radius: var(--radius-card);
+    background: #fff;
+    box-shadow: var(--shadow-window);
+    cursor: pointer;
+    image-rendering: auto;
+}
+
+.page-image-center .meta {
+    min-height: 20px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-align: center;
+}
+
+.page-image-center .hint {
+    margin: 10px 0 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.page-image-center .status {
+    min-height: 18px;
+    margin: 8px 2px 0;
+    color: var(--success);
+    font-size: 12px;
+}
+
+.page-image-center .status.is-error {
+    color: var(--error);
+}
+
+@media (max-width: 520px) {
+    body.page-image-center {
+        padding: 16px 0 24px;
+    }
+
+    .page-image-center main {
+        width: calc(100% - 24px);
+    }
+
+    .page-image-center .panel {
+        padding: 11px;
+    }
+}

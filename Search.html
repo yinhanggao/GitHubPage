@@ -7,158 +7,11 @@
     <title>Search</title>
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>" />
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            margin: 0;
-            padding: 20px 0;
-            background: #f7f7f8;
-            color: #111827;
-            font-size: 13px;
-            display: flex;
-            justify-content: center;
-        }
-
-        .main-container {
-            width: 95%;
-            max-width: 1100px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .header {
-            display: flex;
-            gap: 0;
-            margin-bottom: 12px;
-            position: sticky;
-            top: 0;
-            background: #f7f7f8;
-            padding: 8px 0;
-            z-index: 100;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .search-box {
-            flex: 1;
-            display: flex;
-        }
-
-        input[type='text'] {
-            flex: 1;
-            padding: 12px 14px;
-            border: 1px solid #d1d5db;
-            border-radius: 7px 0 0 7px;
-            background: #fff;
-            outline: none;
-            font-size: 15px;
-        }
-
-        input[type='text']:focus {
-            border-color: #111827;
-            box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.08);
-        }
-
-        button#mainSearch {
-            padding: 0 20px;
-            cursor: pointer;
-            background: #4b5563;
-            color: white;
-            border: none;
-            border-radius: 0 7px 7px 0;
-            font-weight: bold;
-            font-size: 15px;
-        }
-
-        .btn-toggle {
-            margin-left: 10px;
-            padding: 0 12px;
-            font-size: 12px;
-            cursor: pointer;
-            background: #fff;
-            border: 1px solid #d1d5db;
-            border-radius: 7px;
-            white-space: nowrap;
-        }
-
-        .tag-row {
-            display: flex;
-            flex-direction: column;
-            margin-bottom: 8px;
-            padding: 10px 12px;
-            background: #fff;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-        }
-
-        .tag-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
-            cursor: pointer;
-        }
-
-        .tag-label {
-            font-weight: bold;
-            color: #6b7280;
-            font-size: 12px;
-            text-transform: uppercase;
-        }
-
-        .site-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .site-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 10px;
-            background: #f3f4f6;
-            border-radius: 6px;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.2s;
-            user-select: none;
-        }
-
-        .site-item input {
-            display: none;
-        }
-
-        .site-item:hover {
-            background: #e5e7eb;
-            border-color: #e5e7eb;
-        }
-
-        .site-item.active {
-            background: #111827;
-            color: #fff;
-            border-color: #111827;
-        }
-
-        .load-error {
-            padding: 16px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            background: #fff;
-            color: #6b7280;
-            text-align: center;
-        }
-
-        .site-icon {
-            width: 16px;
-            height: 16px;
-            object-fit: contain;
-            border-radius: 3px;
-            background: white;
-        }
-    </style>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/search.css">
 </head>
 
-<body>
+<body class="page-search">
     <div class="main-container">
         <div class="header">
             <div class="search-box">
@@ -178,12 +31,12 @@
         const mainBtn = document.getElementById('mainSearch')
 
         searchInput.addEventListener('input', () => {
-            if (searchInput.value.trim() === '') {
+            const hasQuery = searchInput.value.trim() !== ''
+            mainBtn.classList.toggle('has-query', hasQuery)
+            if (!hasQuery) {
                 mainBtn.innerText = '貼上'
-                mainBtn.style.background = '#4b5563'
             } else {
                 mainBtn.innerText = '搜尋'
-                mainBtn.style.background = '#111827'
             }
         })
 

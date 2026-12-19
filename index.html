@@ -5,227 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tools</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛠️</text></svg>">
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            display: flex;
-            height: 100vh;
-            min-width: 0;
-            flex-direction: column;
-            margin: 0;
-            overflow: hidden;
-            background: #f7f7f8;
-            color: #111827;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 13px;
-        }
-
-        .tool-bar {
-            display: flex;
-            height: 48px;
-            flex: 0 0 48px;
-            align-items: center;
-            padding: 0 12px;
-            border-bottom: 1px solid #e5e7eb;
-            background: #fff;
-        }
-
-        .tool-nav {
-            display: flex;
-            min-width: 0;
-            flex: 1;
-            align-items: center;
-            gap: 4px;
-            overflow-x: auto;
-            scrollbar-width: thin;
-        }
-
-        .tool-tab {
-            display: inline-flex;
-            min-height: 34px;
-            flex: 0 0 auto;
-            align-items: center;
-            gap: 8px;
-            padding: 0 10px;
-            border: 1px solid transparent;
-            border-radius: 6px;
-            background: transparent;
-            color: #4b5563;
-            cursor: pointer;
-            font: inherit;
-            white-space: nowrap;
-            transition: background-color 0.15s, color 0.15s;
-        }
-
-        .tool-tab:hover:not(:disabled) {
-            background: #f3f4f6;
-        }
-
-        .tool-tab.active {
-            border-color: #111827;
-            background: #111827;
-            color: #fff;
-        }
-
-        .tool-tab:disabled {
-            cursor: not-allowed;
-            opacity: 0.4;
-        }
-
-        .tool-tab-icon,
-        .tool-tab-close {
-            flex: 0 0 auto;
-        }
-
-        .tool-tab-close {
-            display: none;
-            color: #9ca3af;
-            font-size: 15px;
-            line-height: 1;
-        }
-
-        .tool-tab.active .tool-tab-close {
-            display: inline;
-        }
-
-        .workspace {
-            display: grid;
-            width: 100%;
-            max-width: 1920px;
-            min-height: 0;
-            flex: 1;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-            margin: 0 auto;
-            padding: 8px 10px 10px;
-        }
-
-        .workspace[data-count="0"] {
-            display: none;
-        }
-
-        .workspace[data-count="1"] {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .workspace[data-count="3"] {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        .panel {
-            display: flex;
-            min-width: 0;
-            min-height: 0;
-            flex-direction: column;
-            overflow: hidden;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            background: #fff;
-        }
-
-        .panel-header {
-            display: flex;
-            min-height: 42px;
-            flex: 0 0 auto;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 6px 10px;
-            border-bottom: 1px solid #e5e7eb;
-            background: #fff;
-        }
-
-        .panel-title {
-            min-width: 0;
-            overflow: hidden;
-            color: #374151;
-            font-size: 12px;
-            font-weight: 600;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .panel iframe {
-            display: block;
-            width: 100%;
-            min-height: 0;
-            flex: 1;
-            border: 0;
-            background: #f7f7f8;
-        }
-
-        .load-error {
-            position: fixed;
-            right: 12px;
-            bottom: 12px;
-            left: 12px;
-            z-index: 1;
-            max-width: 520px;
-            margin: 0 auto;
-            padding: 10px 14px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            background: #fff;
-            color: #4b5563;
-        }
-
-        @media (max-width: 1199px) {
-            body {
-                height: auto;
-                min-height: 100vh;
-                overflow: auto;
-            }
-
-            .workspace {
-                min-height: calc(100vh - 56px);
-                flex: 0 0 auto;
-                grid-auto-rows: minmax(620px, calc(100vh - 56px));
-            }
-
-            .workspace[data-count="3"] {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 650px) {
-            .tool-bar {
-                height: 44px;
-                flex-basis: 44px;
-                padding: 0 8px;
-            }
-
-            .workspace,
-            .workspace[data-count="3"] {
-                grid-template-columns: minmax(0, 1fr);
-                gap: 8px;
-                padding: 8px;
-            }
-
-            .workspace {
-                grid-auto-rows: minmax(560px, calc(100vh - 52px));
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/index.css">
 </head>
-<body>
+<body class="page-index">
     <header class="tool-bar">
         <nav class="tool-nav" id="toolNav" aria-label="工具選擇"></nav>
     </header>
     <main class="workspace" id="workspace" data-count="0"></main>
-    <p class="load-error" id="loadError" role="alert" hidden></p>
 
     <script>
-        const spreadsheetId = "1derDn2oXg3-NbMNoVtLwvye466dophZVOgrDID-rlbg";
-        const indexSheetName = "Index";
         const searchTool = { displayName: "Search", fileName: "Search", icon: "🔍" };
-        const tagTool = { displayName: "TagNamingTool", fileName: "tag_naming_tool ", icon: "⭐" };
+        const tagTool = { displayName: "Tag", fileName: "tag_naming_tool ", icon: "⭐" };
+        const imageCenterTool = { displayName: "500 × 500", fileName: "image_center_500x500", icon: "🖼️" };
+        const openToolsStorageKey = "githubPage.openTools";
         const workspace = document.getElementById("workspace");
         const toolNav = document.getElementById("toolNav");
-        const loadError = document.getElementById("loadError");
-        let availableTools = [searchTool, tagTool];
+        const defaultTools = [searchTool, tagTool];
+        const availableTools = [searchTool, tagTool, imageCenterTool];
         let toolPanes = [];
         let nextPaneId = 1;
 
@@ -235,6 +32,47 @@
 
         function filePath(fileName) {
             return /\.html$/i.test(fileName) ? fileName : `${fileName}.html`;
+        }
+
+        function loadSavedTools() {
+            try {
+                const saved = localStorage.getItem(openToolsStorageKey);
+                if (saved === null) return defaultTools.slice(0, maxToolPanes());
+
+                const savedFileNames = JSON.parse(saved);
+                if (!Array.isArray(savedFileNames) || !savedFileNames.every(fileName => typeof fileName === "string")) {
+                    throw new TypeError("已儲存的工具清單格式無效。");
+                }
+
+                const toolsByFileName = new Map(
+                    availableTools.map(tool => [normalizedFileName(tool.fileName), tool])
+                );
+                const restoredTools = [];
+                const seen = new Set();
+
+                savedFileNames.forEach(fileName => {
+                    const key = normalizedFileName(fileName);
+                    const tool = toolsByFileName.get(key);
+                    if (tool && !seen.has(key)) {
+                        restoredTools.push(tool);
+                        seen.add(key);
+                    }
+                });
+
+                return restoredTools.slice(0, maxToolPanes());
+            } catch (error) {
+                console.error("無法讀取上次開啟的工具狀態，使用預設工具。", error);
+                return defaultTools.slice(0, maxToolPanes());
+            }
+        }
+
+        function saveOpenTools() {
+            try {
+                const openFileNames = toolPanes.map(pane => pane.dataset.fileName);
+                localStorage.setItem(openToolsStorageKey, JSON.stringify(openFileNames));
+            } catch (error) {
+                console.error("無法儲存已開啟的工具狀態。", error);
+            }
         }
 
         function createToolPane(tool) {
@@ -269,6 +107,7 @@
             toolPanes = toolPanes.filter(item => item !== pane);
             pane.remove();
             renderWorkspace();
+            saveOpenTools();
         }
 
         function toggleTool(tool) {
@@ -283,6 +122,7 @@
             if (toolPanes.length >= maxToolPanes()) return;
             toolPanes.push(createToolPane(tool));
             renderWorkspace();
+            saveOpenTools();
         }
 
         function renderToolNav() {
@@ -314,14 +154,6 @@
                 name.textContent = tool.displayName;
                 button.append(name);
 
-                if (active) {
-                    const closeMark = document.createElement("span");
-                    closeMark.className = "tool-tab-close";
-                    closeMark.textContent = "×";
-                    closeMark.setAttribute("aria-hidden", "true");
-                    button.append(closeMark);
-                }
-
                 button.addEventListener("click", () => toggleTool(tool));
                 toolNav.append(button);
             });
@@ -347,55 +179,9 @@
             renderToolNav();
         }
 
-        async function loadTools() {
-            const sheetURL = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(indexSheetName)}`;
-
-            try {
-                const response = await fetch(sheetURL);
-                if (!response.ok) {
-                    throw new Error(`工具清單載入失敗（HTTP ${response.status}）。`);
-                }
-
-                const text = await response.text();
-                const lines = text.split(/\r?\n/).map(line => line.trim().replace(/"/g, "")).filter(Boolean);
-                const sheetTools = lines.map(line => {
-                    const parts = line.split(",");
-                    return {
-                        displayName: parts[0],
-                        fileName: parts[1] || parts[0],
-                        icon: parts[2] || ""
-                    };
-                }).filter(tool => tool.displayName && tool.fileName)
-                    .filter(tool => normalizedFileName(tool.fileName) !== "index");
-
-                const sheetSearchTool = sheetTools.find(tool => normalizedFileName(tool.fileName) === "search");
-                const sheetTagTool = sheetTools.find(tool => normalizedFileName(tool.fileName) === "tag_naming_tool");
-                const candidates = [
-                    sheetSearchTool ? { ...searchTool, ...sheetSearchTool, icon: sheetSearchTool.icon || searchTool.icon } : searchTool,
-                    sheetTagTool ? { ...tagTool, ...sheetTagTool, icon: sheetTagTool.icon || tagTool.icon } : tagTool,
-                    ...sheetTools.filter(tool => !["search", "tag_naming_tool"].includes(normalizedFileName(tool.fileName)))
-                ];
-                const seen = new Set();
-                availableTools = candidates.filter(tool => {
-                    const key = normalizedFileName(tool.fileName);
-                    if (seen.has(key)) return false;
-                    seen.add(key);
-                    return true;
-                });
-
-                loadError.hidden = true;
-                renderToolNav();
-            } catch (error) {
-                console.error("無法載入工具清單：", error);
-                loadError.textContent = "工具清單載入失敗，目前仍可使用 Search 和 TagNamingTool；請確認 Index 工作表已開放存取。";
-                loadError.hidden = false;
-            }
-        }
-
         window.addEventListener("resize", renderToolNav);
-        toolPanes.push(createToolPane(searchTool), createToolPane(tagTool));
+        toolPanes = loadSavedTools().map(createToolPane);
         renderWorkspace();
-        loadTools();
     </script>
 </body>
 </html>

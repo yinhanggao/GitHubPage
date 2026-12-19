@@ -1,0 +1,72 @@
+:root {
+    color-scheme: light;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --window: #ececf0;
+    --surface: #fff;
+    --control: #f5f5f7;
+    --control-pressed: #e5e5ea;
+    --text: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --text-tertiary: #8e8e93;
+    --separator: rgba(60, 60, 67, 0.18);
+    --accent: #007aff;
+    --accent-hover: #0066d6;
+    --accent-subtle: #edf5ff;
+    --success: #248a3d;
+    --error: #d70015;
+    --radius-control: 8px;
+    --radius-card: 12px;
+    --shadow-window: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+    outline: 3px solid rgba(0, 122, 255, 0.32);
+    outline-offset: 2px;
+}
+
+.page-search .tag-row,
+.page-tag .tag-row,
+.page-image-center .panel {
+    border: 1px solid var(--separator);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-window);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

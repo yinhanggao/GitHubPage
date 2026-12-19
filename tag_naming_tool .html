@@ -3,38 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TagNamingTool </title>
-<style>
-  * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; padding:20px 0; background:#f7f7f8; color:#111827; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:13px; display:flex; justify-content:center; }
-  main { width:95%; max-width:1100px; display:flex; flex-direction:column; }
-  h1 { margin:0 0 12px; color:#111827; font-size:18px; letter-spacing:.1px; }
-  .tag-row { display:flex; flex-direction:column; margin-bottom:8px; padding:10px 12px; background:#fff; border-radius:8px; border:1px solid #e5e7eb; }
-  label { display:block; margin-bottom:8px; color:#111827; font-weight:600; }
-  textarea { display:block; width:100%; min-height:142px; resize:vertical; padding:12px 14px; border:1px solid #d1d5db; border-radius:7px; outline:none; background:#fff; color:#111827; font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; transition:border-color .2s,box-shadow .2s; }
-  textarea:focus { border-color:#111827; box-shadow:0 0 0 2px rgba(17,24,39,.08); }
-  .buttons { display:flex; flex-wrap:wrap; gap:8px; }
-  button { border:1px solid #e5e7eb; border-radius:6px; padding:8px 12px; background:#f3f4f6; color:#374151; font-size:13px; cursor:pointer; transition:all .2s; }
-  button:hover { border-color:#d1d5db; background:#e5e7eb; }
-  button.active { background:#111827; border-color:#111827; color:#fff; }
-  #categories { flex-wrap:nowrap; }
-  #categories button { flex:1; min-width:0; padding:8px; }
-  .output-wrap { position:relative; }
-  #output { min-height:58px; padding:16px 66px 16px 14px; border:1px solid #d1d5db; border-radius:7px; background:#fff; color:#111827; font-size:15px; line-height:1.6; overflow-wrap:anywhere; cursor:pointer; }
-  #output:empty::before { content:"選擇標籤並貼上資料，結果會顯示在這裡"; color:#9ca3af; }
-  .copy { position:absolute; right:8px; top:8px; padding:8px 12px; font-size:13px; font-weight:600; background:#111827; color:#fff; border-color:#111827; border-radius:6px; }
-  .copy:hover { background:#374151; border-color:#374151; color:#fff; }
-  .status { min-height:20px; margin:9px 2px 0; color:#4b5563; font-size:13px; }
-  .small { color:#6b7280; font-size:13px; margin:10px 0 0; line-height:1.6; }
-</style>
+<title>Tag</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/tag-naming-tool.css">
 </head>
-<body>
+<body class="page-tag">
 <main class="main-container">
 
   <section class="tag-row">
     <label for="source">Name & ID</label>
     <textarea id="source" spellcheck="false" placeholder="點擊此處，自動貼上剪貼簿中的名稱與帳號…"></textarea>
-    <p class="small">點擊輸入框會嘗試讀取剪貼簿。請允許瀏覽器存取剪貼簿；也可以使用 Ctrl／⌘ + V 手動貼上。</p>
   </section>
 
   <section class="tag-row">
@@ -49,10 +27,7 @@
 
   <section class="tag-row">
     <label>輸出結果（點擊複製）</label>
-    <div class="output-wrap">
-      <div id="output" role="button" tabindex="0" aria-label="點擊複製輸出結果"></div>
-      <button class="copy" id="copy" type="button">複製</button>
-    </div>
+    <div id="output" role="button" tabindex="0" aria-label="點擊複製輸出結果"></div>
     <div class="status" id="status" aria-live="polite"></div>
   </section>
 </main>
@@ -166,7 +141,6 @@
       copyOutput();
     }
   });
-  document.getElementById('copy').addEventListener('click', copyOutput);
   render();
 })();
 </script>

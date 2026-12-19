@@ -1,0 +1,162 @@
+body.page-tag {
+    min-height: 100vh;
+    padding: 22px 0 32px;
+    background: var(--window);
+    display: flex;
+    justify-content: center;
+}
+
+.page-tag main {
+    display: flex;
+    width: min(95%, 720px);
+    flex-direction: column;
+    gap: 10px;
+}
+
+.page-tag .tag-row {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 14px;
+}
+
+.page-tag label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.page-tag textarea {
+    display: block;
+    width: 100%;
+    min-height: 142px;
+    resize: vertical;
+    padding: 11px 12px;
+    border: 1px solid var(--separator);
+    border-radius: var(--radius-control);
+    outline: none;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.5;
+    transition: border-color 0.16s, box-shadow 0.16s;
+}
+
+.page-tag textarea::placeholder {
+    color: var(--text-tertiary);
+}
+
+.page-tag textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.18);
+}
+
+.page-tag .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.page-tag button {
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--separator);
+    border-radius: var(--radius-control);
+    background: linear-gradient(#fff, #f3f3f5);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-control);
+    transition: background-color 0.14s, border-color 0.14s, transform 0.14s;
+}
+
+.page-tag button:hover {
+    background: var(--control);
+}
+
+.page-tag button:active {
+    transform: translateY(1px);
+}
+
+.page-tag button.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
+.page-tag #categories {
+    flex-wrap: nowrap;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--separator);
+    border-radius: 10px;
+    background: var(--control);
+}
+
+.page-tag #categories button {
+    min-width: 0;
+    min-height: 36px;
+    flex: 1;
+    padding: 5px;
+    border-color: transparent;
+    border-radius: 7px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.page-tag #categories button.active {
+    border-color: rgba(0, 0, 0, 0.08);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-control);
+}
+
+.page-tag #output {
+    min-height: 58px;
+    padding: 13px 12px;
+    border: 1px solid var(--separator);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.page-tag #output:empty::before {
+    color: var(--text-tertiary);
+    content: "選擇標籤並貼上資料，結果會顯示在這裡";
+}
+
+.page-tag .status {
+    min-height: 18px;
+    margin: 8px 2px 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.page-tag .small {
+    margin: 8px 0 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+    body.page-tag {
+        padding: 16px 0 24px;
+    }
+
+    .page-tag main {
+        width: calc(100% - 24px);
+    }
+
+    .page-tag .tag-row {
+        padding: 11px;
+    }
+}
