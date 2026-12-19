@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>500 × 500 圖片置中工具</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 20px 0; background: #f7f7f8; color: #111827; font-size: 13px; display: flex; justify-content: center; }
+    main { width: 95%; max-width: 1100px; display: flex; flex-direction: column; }
+    h1 { margin: 0 0 12px; color: #111827; font-size: 18px; letter-spacing: .1px; }
+    .sub { color: #6b7280; margin: 0 0 10px; line-height: 1.6; }
+    .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; }
+    .drop { display: block; border: 1px dashed #d1d5db; border-radius: 7px; padding: 16px 12px; text-align: center; cursor: pointer; transition: .15s; background: #fff; }
+    .drop.drag { border-color: #111827; background: #f3f4f6; }
+    .drop strong { display: block; margin-bottom: 6px; color: #111827; }
+    .drop span { color: #6b7280; font-size: 13px; }
+    input[type=file] { display: none; }
+    .preview-wrap { display: grid; place-items: center; margin: 22px 0 14px; }
+    canvas { display: block; width: min(100%, 500px); height: auto; background: #fff; border: 1px solid #d1d5db; border-radius: 7px; image-rendering: auto; }
+    .meta { text-align: center; color: #6b7280; font-size: 13px; min-height: 20px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px 12px; background: #f3f4f6; color: #374151; font: inherit; font-size: 13px; cursor: pointer; transition: all .2s; }
+    button:hover:not(:disabled) { border-color: #d1d5db; background: #e5e7eb; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .primary { color: #fff; background: #111827; border-color: #111827; flex: 1; }
+    .primary:hover:not(:disabled) { background: #374151; border-color: #374151; }
+    .secondary { color: #374151; background: #f3f4f6; }
+    .hint { margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: #6b7280; }
+    .status { min-height: 20px; margin: 9px 2px 0; font-size: 13px; color: #166534; }
+    @media (max-width: 420px) { body { padding: 12px 0; } main { width: calc(100% - 16px); } .panel { padding: 10px; } .actions button { flex: 1 1 140px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>500 × 500 圖片置中工具</h1>
+  <p class="sub">選擇一張圖片，自動放進白色正方形畫布。圖片保持比例、最大尺寸 400 × 400，並精準置中。</p>
+
+  <section class="panel">
+    <label class="drop" id="dropZone" for="fileInput">
+      <strong>選擇圖片，或拖曳圖片到這裡</strong>
+      <span>支援 JPG、PNG、WebP、GIF 等常見圖片格式</span>
+    </label>
+    <input id="fileInput" type="file" accept="image/*">
+
+    <div class="preview-wrap">
+      <canvas id="canvas" width="500" height="500" aria-label="500乘500白底圖片預覽"></canvas>
+    </div>
+    <div class="meta" id="meta">尚未選擇圖片</div>
+
+    <div class="actions">
+      <button class="primary" id="copyBtn" disabled>複製圖片</button>
+      <button class="secondary" id="downloadBtn" disabled>下載 PNG</button>
+      <button class="secondary" id="resetBtn" disabled>重新選擇</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <p class="hint">複製功能需要瀏覽器支援圖片剪貼簿，並通常須在 HTTPS 或 localhost 網頁環境使用。若無法複製，可使用「下載 PNG」。圖片只在你的瀏覽器本機處理，不會上傳。</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const input = document.getElementById('fileInput');
+  const drop = document.getElementById('dropZone');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const copyBtn = document.getElementById('copyBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const meta = document.getElementById('meta');
+  const status = document.getElementById('status');
+
+  let currentBlob = null;
+  let objectUrl = null;
+
+  function clearCanvas() {
+    ctx.clearRect(0, 0, 500, 500);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, 500, 500);
+  }
+  clearCanvas();
+
+  function showMessage(message, isError = false) {
+    status.textContent = message;
+    status.style.color = isError ? '#b91c1c' : '#166534';
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showMessage('請選擇有效的圖片檔案。', true);
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = url;
+
+      // 等比例縮放，長邊最多 400px；原圖較小時不放大。
+      const scale = Math.min(400 / img.width, 400 / img.height, 1);
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
+      const x = (500 - width) / 2;
+      const y = (500 - height) / 2;
+
+      clearCanvas();
+      ctx.drawImage(img, x, y, width, height);
+
+      canvas.toBlob(blob => {
+        if (!blob) {
+          showMessage('圖片輸出失敗，請換一張圖片再試。', true);
+          return;
+        }
+        currentBlob = blob;
+        copyBtn.disabled = false;
+        downloadBtn.disabled = false;
+        resetBtn.disabled = false;
+        meta.textContent = `原圖 ${img.width} × ${img.height} ｜ 成品 ${width} × ${height} ｜ 畫布 500 × 500`;
+        showMessage('圖片處理完成。點擊預覽圖或「複製圖片」即可複製。');
+      }, 'image/png');
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showMessage('無法讀取這張圖片，請確認檔案格式。', true);
+    };
+    img.src = url;
+  }
+
+  function reset() {
+    currentBlob = null;
+    clearCanvas();
+    input.value = '';
+    copyBtn.disabled = true;
+    downloadBtn.disabled = true;
+    resetBtn.disabled = true;
+    meta.textContent = '尚未選擇圖片';
+    showMessage('');
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+    }
+  }
+
+  async function copyImage() {
+    if (!currentBlob) return;
+    try {
+      if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+        throw new Error('此瀏覽器或目前頁面環境不支援圖片剪貼簿。');
+      }
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'image/png': currentBlob })
+      ]);
+      showMessage('已複製圖片！現在可以到其他程式貼上。');
+    } catch (err) {
+      showMessage(`複製失敗：${err.message || '瀏覽器未授權剪貼簿。請改用下載 PNG。'}`, true);
+    }
+  }
+
+  function downloadImage() {
+    if (!currentBlob) return;
+    const url = URL.createObjectURL(currentBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '500x500-centered.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  input.addEventListener('change', e => loadFile(e.target.files[0]));
+  copyBtn.addEventListener('click', copyImage);
+  canvas.addEventListener('click', copyImage);
+  downloadBtn.addEventListener('click', downloadImage);
+  resetBtn.addEventListener('click', reset);
+
+  ['dragenter', 'dragover'].forEach(type => drop.addEventListener(type, e => {
+    e.preventDefault();
+    drop.classList.add('drag');
+  }));
+  ['dragleave', 'drop'].forEach(type => drop.addEventListener(type, e => {
+    e.preventDefault();
+    drop.classList.remove('drag');
+  }));
+  drop.addEventListener('drop', e => {
+    const file = e.dataTransfer.files[0];
+    loadFile(file);
+  });
+})();
+</script>
+</body>
+</html>
