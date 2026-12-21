@@ -24,8 +24,7 @@
     </div>
 
     <script>
-        const spreadsheetId = '1derDn2oXg3-NbMNoVtLwvye466dophZVOgrDID-rlbg'
-        const pageName = 'Search'
+        const dataFile = './search-sites.txt'
         let siteData = []
         const searchInput = document.getElementById('searchInput')
         const mainBtn = document.getElementById('mainSearch')
@@ -74,47 +73,50 @@
             }
         }
 
-        function parseCSV(text) {
-            const rows = []
-            const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '')
-            for (let line of lines) {
-                const parts = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
-                rows.push(parts.map((p) => p.trim().replace(/^"|"$/g, '')))
-            }
-            return rows
-        }
-
         async function init() {
-            const sheetURL = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(pageName)}`
             try {
-                const res = await fetch(sheetURL)
+                const res = await fetch(dataFile)
+                if (!res.ok) {
+                    throw new Error(`讀取資料失敗：${res.status}`)
+                }
                 const text = await res.text()
-                const rows = parseCSV(text)
+                const sites = text.split(/\r?\n/)
+                    .map((line, index) => ({ line: line.trim(), lineNumber: index + 1 }))
+                    .filter(({ line }) => line && !line.startsWith('#'))
+                    .map(({ line, lineNumber }) => {
+                        const columns = line.split('|').map((column) => column.trim())
+                        if (columns.length < 3 || columns.length > 4 || !columns[0] || !columns[1] || !columns[2]) {
+                            throw new TypeError(`第 ${lineNumber} 行搜尋網站資料格式無效。`)
+                        }
+                        return {
+                            name: columns[0],
+                            url: columns[1],
+                            tag: columns[2],
+                            homeUrl: columns[3] || null
+                        }
+                    })
 
                 const prefs = JSON.parse(localStorage.getItem('searchPrefs') || '{}')
                 const groups = {}
                 siteData = []
 
-                rows.forEach((cols, i) => {
-                    if (cols.length < 3) return
-                    // 讀取 D 欄 (Index 3)
-                    const hUrl = (cols[3] && cols[3].trim().startsWith('http')) ? cols[3].trim() : null
-
-                    const site = {
+                sites.forEach((site, i) => {
+                    const normalizedSite = {
                         id: i,
-                        name: cols[0],
-                        url: cols[1],
-                        tag: cols[2],
-                        homeUrl: hUrl
+                        name: site.name,
+                        url: site.url,
+                        tag: site.tag,
+                        homeUrl: site.homeUrl
                     }
-                    siteData.push(site)
-                    if (!groups[site.tag]) groups[site.tag] = []
-                    groups[site.tag].push(site)
+                    siteData.push(normalizedSite)
+                    if (!groups[normalizedSite.tag]) groups[normalizedSite.tag] = []
+                    groups[normalizedSite.tag].push(normalizedSite)
                 })
                 render(groups, prefs)
             } catch (err) {
+                console.error('無法讀取搜尋網站資料。', err)
                 document.getElementById('content').innerHTML =
-                    '<div class="load-error">讀取失敗，請檢查權限。</div>'
+                    '<div class="load-error">讀取失敗，請確認 search-sites.txt 存在且格式正確。</div>'
             }
         }
 

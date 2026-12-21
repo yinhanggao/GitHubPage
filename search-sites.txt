@@ -1,0 +1,20 @@
+# 每行格式：名稱 | 搜尋網址 | 分類圖示 | 首頁網址（可留空）
+Google | https://www.google.com/search?q=KEYWORD | 🔎 | https://www.google.com/
+Raindrop.io | https://app.raindrop.io/my/0/KEYWORD/ | 🔎 | https://app.raindrop.io/my/0
+E-Hentai | https://e-hentai.org/?f_search=KEYWORD | 🔞 | https://e-hentai.org/popular
+Kxmanhua | https://kxmanhua.com/manga/search?keyword=KEYWORD | 🔞 | https://kxmanhua.com/
+18comic | https://18comic.org/search/photos?search_query=KEYWORD | 🔞 | https://18comic.vip/
+MissAV | https://missav.ws/search/KEYWORD | 🌸 | https://missav.ws/
+Jable | https://jable.tv/search/KEYWORD/ | 🌸 | https://jable.tv/
+Javlibrary | https://www.javlibrary.com/tw/vl_searchbyid.php?keyword=KEYWORD | 💾 | https://www.javlibrary.com/tw/main.php
+JavDB | https://javdb.com/search?q=KEYWORD | 💾 | https://javdb.com/
+av-wiki | https://av-wiki.net/?s=KEYWORD&post_type=product | 💾 | https://av-wiki.net/
+XVIDEOS | https://www.xvideos.com/?k=KEYWORD | 🥵 | https://www.xvideos.com/
+PORNHUB | https://www.pornhub.com/video/search?search=KEYWORD | 🥵 | https://cn.pornhub.com/
+Eporner | https://www.eporner.com/search/KEYWORD/ | 🥵 | https://www.eporner.com/
+RedGIFs | https://www.redgifs.com/search/gifs?query=KEYWORD&order=score | 🥵 | https://www.redgifs.com/
+X | https://x.com/search?q=KEYWORD | 📢 | https://x.com/home
+Reddit | https://www.reddit.com/search/?q=KEYWORD | 📢 | https://www.reddit.com/
+Instagram | https://www.instagram.com/explore/tags/KEYWORD/ | 📢 | https://www.instagram.com/
+YouTube | https://www.youtube.com/results?search_query=KEYWORD | ▶️ | https://www.youtube.com/
+Bilibili | https://search.bilibili.com/all?keyword=KEYWORD | ▶️ | https://www.bilibili.com/
