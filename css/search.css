@@ -98,7 +98,24 @@ body.page-search {
     padding: 12px;
 }
 
+.page-search #searchStatus:not(:empty) {
+    margin-bottom: 12px;
+    padding: 12px;
+    background: var(--surface);
+    border-radius: var(--radius-card);
+}
+
+.page-search #searchStatus a {
+    display: inline-block;
+    margin: 4px 8px;
+    color: var(--accent);
+}
+
 .page-search .tag-header {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;

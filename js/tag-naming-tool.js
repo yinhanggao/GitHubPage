@@ -1,37 +1,3 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tag</title>
-<link rel="stylesheet" href="css/common.css">
-<link rel="stylesheet" href="css/tag-naming-tool.css">
-</head>
-<body class="page-tag">
-<main class="main-container">
-
-  <section class="tag-row">
-    <label for="source">Name & ID</label>
-    <textarea id="source" spellcheck="false" placeholder="點擊此處，自動貼上剪貼簿中的名稱與帳號…"></textarea>
-  </section>
-
-  <section class="tag-row">
-    <div class="buttons" id="categories">
-      <button id="star" type="button" aria-pressed="false">⭐</button>
-      <button type="button" data-tag="🟥" aria-pressed="false">🟥</button>
-      <button class="active" type="button" data-tag="🟦" aria-pressed="true">🟦</button>
-      <button type="button" data-tag="🟩" aria-pressed="false">🟩</button>
-      <button type="button" data-tag="🟪" aria-pressed="false">🟪</button>
-    </div>
-  </section>
-
-  <section class="tag-row">
-    <label>輸出結果（點擊複製）</label>
-    <div id="output" role="button" tabindex="0" aria-label="點擊複製輸出結果"></div>
-    <div class="status" id="status" aria-live="polite"></div>
-  </section>
-</main>
-<script>
 (() => {
   const source = document.getElementById('source');
   const star = document.getElementById('star');
@@ -48,7 +14,7 @@
     const handle = handleMatch ? handleMatch[0] : '@~NaN';
     const name = text
       .replace(/@[A-Za-z0-9_]{1,30}/, '')
-      .split(/\\r?\\n/)
+      .split(/\r?\n/)
       .map(line => line.trim())
       .filter(Boolean)
       .join(' ')
@@ -143,6 +109,3 @@
   });
   render();
 })();
-</script>
-</body>
-</html>
