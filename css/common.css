@@ -53,7 +53,7 @@ textarea:focus-visible,
     outline-offset: 2px;
 }
 
-.page-search .tag-row,
+.page-search .site-container,
 .page-tag .tag-row,
 .page-image-center .panel {
     border: 1px solid var(--separator);

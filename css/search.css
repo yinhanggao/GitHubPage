@@ -91,13 +91,6 @@ body.page-search {
     white-space: nowrap;
 }
 
-.page-search .tag-row {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 10px;
-    padding: 12px;
-}
-
 .page-search #searchStatus:not(:empty) {
     margin-bottom: 12px;
     padding: 12px;
@@ -111,27 +104,9 @@ body.page-search {
     color: var(--accent);
 }
 
-.page-search .tag-header {
-    border: 0;
-    padding: 0;
-    background: transparent;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    cursor: pointer;
-}
-
-.page-search .tag-label {
-    color: var(--text-secondary);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
 .page-search .site-container {
+    margin-bottom: 10px;
+    padding: 12px;
     display: flex;
     flex-wrap: wrap;
     gap: 7px;

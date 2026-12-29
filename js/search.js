@@ -59,10 +59,10 @@ async function init() {
             .filter(({ line }) => line && !line.startsWith('#'))
             .map(({ line, lineNumber }) => {
                 const columns = line.split('|').map((column) => column.trim())
-                if (columns.length < 3 || columns.length > 4 || !columns[0] || !columns[1] || !columns[2]) {
+                if (columns.length < 2 || columns.length > 3 || !columns[0] || !columns[1]) {
                     throw new TypeError(`第 ${lineNumber} 行搜尋網站資料格式無效。`)
                 }
-                for (const url of [columns[1], columns[3]]) {
+                for (const url of [columns[1], columns[2]]) {
                     if (url && !/^https?:\/\//i.test(url)) {
                         throw new TypeError(`第 ${lineNumber} 行網址無效。`)
                     }
@@ -70,8 +70,7 @@ async function init() {
                 return {
                     name: columns[0],
                     url: columns[1],
-                    tag: columns[2],
-                    homeUrl: columns[3] || null
+                    homeUrl: columns[2] || null
                 }
             })
 
@@ -82,22 +81,8 @@ async function init() {
         } catch (error) {
             console.warn('無法讀取搜尋偏好，使用預設值。', error)
         }
-        const groups = Object.create(null)
-        siteData = []
-
-        sites.forEach((site, i) => {
-            const normalizedSite = {
-                id: i,
-                name: site.name,
-                url: site.url,
-                tag: site.tag,
-                homeUrl: site.homeUrl
-            }
-            siteData.push(normalizedSite)
-            if (!groups[normalizedSite.tag]) groups[normalizedSite.tag] = []
-            groups[normalizedSite.tag].push(normalizedSite)
-        })
-        render(groups, prefs)
+        siteData = sites.map((site, id) => ({ ...site, id }))
+        render(siteData, prefs)
     } catch (err) {
         console.error('無法讀取搜尋網站資料。', err)
         document.getElementById('content').innerHTML =
@@ -105,62 +90,53 @@ async function init() {
     }
 }
 
-function render(groups, prefs) {
+function render(sites, prefs) {
     const container = document.getElementById('content')
     container.innerHTML = ''
 
-    for (const [tag, sites] of Object.entries(groups)) {
-        const row = document.createElement('div')
-        row.className = 'tag-row'
-        const header = document.createElement('button')
-        header.className = 'tag-header tag-label'
-        header.textContent = tag
-        const grid = document.createElement('div')
-        grid.className = 'site-container'
-        header.onclick = () => toggleSites(grid)
-        row.append(header, grid)
-        container.appendChild(row)
+    const grid = document.createElement('div')
+    grid.className = 'site-container'
+    container.appendChild(grid)
 
-        sites.forEach((s) => {
-            const checked = prefs[s.name] !== false
-            const label = document.createElement('label')
-            label.className = `site-item ${checked ? 'active' : ''}`
-            label.dataset.name = s.name
+    sites.forEach((s) => {
+        const checked = prefs[s.name] !== false
+        const label = document.createElement('label')
+        label.className = `site-item ${checked ? 'active' : ''}`
+        label.dataset.name = s.name
 
-            // 設定滑鼠懸停提示
-            if (s.homeUrl) {
-                label.title = `中鍵點擊開啟首頁: ${s.homeUrl}`
-            }
+        // 設定滑鼠懸停提示
+        if (s.homeUrl) {
+            label.title = `中鍵點擊開啟首頁: ${s.homeUrl}`
+        }
 
-            const cb = document.createElement('input')
-            cb.type = 'checkbox'
-            cb.dataset.id = s.id
-            cb.checked = checked
-            const icon = document.createElement('img')
-            icon.className = 'site-icon'
-            icon.alt = ''
-            icon.src = getIcon(s.url)
-            const name = document.createElement('span')
-            name.textContent = s.name
-            label.append(cb, icon, name)
-            cb.onchange = () => {
-                label.classList.toggle('active', cb.checked)
-                save()
-            }
+        const cb = document.createElement('input')
+        cb.type = 'checkbox'
+        cb.dataset.id = s.id
+        cb.checked = checked
+        const icon = document.createElement('img')
+        icon.className = 'site-icon'
+        icon.alt = ''
+        icon.src = getIcon(s.url)
+        const name = document.createElement('span')
+        name.textContent = s.name
+        label.append(cb, icon, name)
+        cb.onchange = () => {
+            label.classList.toggle('active', cb.checked)
+            save()
+        }
 
-            // 中鍵點擊：開啟 D 欄網址
-            label.onauxclick = (e) => {
-                if (e.button === 1) { // 1 = 中鍵
-                    e.preventDefault()
-                    if (s.homeUrl) {
-                        window.open(s.homeUrl, '_blank', 'noopener')
-                    }
+        // 中鍵點擊：開啟 首頁網址
+        label.onauxclick = (e) => {
+            if (e.button === 1) { // 1 = 中鍵
+                e.preventDefault()
+                if (s.homeUrl) {
+                    window.open(s.homeUrl, '_blank', 'noopener')
                 }
             }
+        }
 
-            grid.appendChild(label)
-        })
-    }
+        grid.appendChild(label)
+    })
 }
 
 document.querySelector('.btn-toggle').onclick = () => toggleSites(document)
