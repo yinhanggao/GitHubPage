@@ -125,13 +125,15 @@ function render(sites, prefs) {
             save()
         }
 
-        // 中鍵點擊：開啟 首頁網址
-        label.onauxclick = (e) => {
-            if (e.button === 1) { // 1 = 中鍵
+        // 按下中鍵時就開啟首頁，避免自動捲動或游標移出使 auxclick 失效。
+        if (s.homeUrl) {
+            label.onmousedown = (e) => {
+                if (e.button !== 1) return
                 e.preventDefault()
-                if (s.homeUrl) {
-                    window.open(s.homeUrl, '_blank', 'noopener')
-                }
+                window.open(s.homeUrl, '_blank', 'noopener')
+            }
+            label.onauxclick = (e) => {
+                if (e.button === 1) e.preventDefault()
             }
         }
 
